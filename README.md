@@ -201,6 +201,22 @@ onboarding/build/outputs/aar/onboarding-release.aar
 - `activity_onboarding.xml`: 메인 레이아웃
 - `fragment_onboarding_page.xml`: 개별 페이지 레이아웃
 
+뷰 ID(`viewPagerOnboarding`, `buttonSkip`, `buttonNext`, `buttonGetStarted`, `buttonWebsiteDetails`)는 소비 앱의 테스트가 참조하므로 유지합니다.
+
+## 큰 글꼴과 긴 문구
+
+글꼴을 키우거나 문구가 길어도 글자와 버튼을 모두 쓸 수 있도록 배치가 바뀝니다. 호스트 앱에서 따로 설정할 것은 없습니다.
+
+- **페이지:** 글자를 먼저 배치하고 남은 높이에 이미지를 맞춥니다. 이미지가 `onboarding_image_min_size`(96dp)보다 작아지면 숨기고, 글자가 넘치면 페이지만 스크롤합니다.
+- **건너뛰기·다음:** 단어가 한 줄 3등분에 들어가지 않으면 점 표시를 위로 올리고, 그래도 부족하면 두 버튼을 세로로 쌓습니다.
+- **제목:** 한 줄보다 긴 단어는 기기의 하이픈 사전에 따라 나눕니다.
+
+`src/test`의 레이아웃 테스트는 소비 앱에서 실행합니다.
+
+```bash
+./gradlew :onboarding:testDebugUnitTest
+```
+
 ## 의존성
 
 모듈이 사용하는 주요 라이브러리:
