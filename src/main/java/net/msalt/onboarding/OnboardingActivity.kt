@@ -76,7 +76,12 @@ class OnboardingActivity : AppCompatActivity() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 updateIndicators(position)
-                updateButtons(position)
+                // 화면을 복원할 때는 레이아웃 도중에 불리며, 그때 바꾼 표시 여부는 배치에 반영되지 않습니다.
+                if (binding.root.isInLayout) {
+                    binding.root.post { updateButtons(position) }
+                } else {
+                    updateButtons(position)
+                }
             }
         })
     }
