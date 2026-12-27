@@ -2,6 +2,7 @@ package net.msalt.onboarding
 
 import android.content.Intent
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.text.Layout
@@ -53,7 +54,24 @@ class OnboardingLayoutTest {
                     "$condition page=$page: 이미지 높이 ${image.height}px",
                     image.height >= activity.dp(MIN_IMAGE_DP)
                 )
+            } else {
+                val margin = (image.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+                assertEquals("$condition page=$page: 숨긴 이미지의 자리", 0, image.height + margin)
             }
+        }
+    }
+
+    @Test
+    fun defaultFontKeepsFullWidthImageAndOneRow() = listOf("en", "ko").forEach { language ->
+        withActivity("$language-w360dp-h800dp-port-xhdpi", 1f) { activity ->
+            val image = activity.page(0).findViewById<View>(R.id.imageOnboarding)
+            assertEquals(View.VISIBLE, image.visibility)
+            assertEquals(activity.dp(296), image.width)
+            assertEquals(activity.dp(296), image.height)
+            assertEquals(activity.boundsOf(R.id.buttonSkip).top, activity.boundsOf(R.id.buttonNext).top)
+            assertEquals(activity.boundsOf(R.id.buttonSkip).top, activity.boundsOf(R.id.layoutIndicator).top)
+            activity.showPage(PAGES.lastIndex)
+            assertEquals(activity.dp(296), activity.boundsOf(R.id.buttonWebsiteDetails).width())
         }
     }
 
@@ -118,6 +136,9 @@ class OnboardingLayoutTest {
             return frequency
         }
         assertEquals(Layout.HYPHENATION_FREQUENCY_NONE, frequencyAt(1f))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            assertEquals(Layout.HYPHENATION_FREQUENCY_NORMAL, frequencyAt(1.3f))
+        }
         assertEquals(Layout.HYPHENATION_FREQUENCY_NORMAL, frequencyAt(2f))
     }
 

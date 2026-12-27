@@ -45,7 +45,8 @@ class OnboardingPageFragment : Fragment() {
 
     /**
      * 화면이 상태 표시줄 뒤까지 그려질 때 스크롤한 글자가 그 아래로 지나가지 않게 합니다.
-     * 페이지 위 여백의 일부를 스크롤 영역 밖으로 옮기므로 스크롤 전 배치는 그대로입니다.
+     * 페이지 위 여백의 일부를 스크롤 영역 밖으로 옮기므로, 인셋이 그 여백보다 크지 않으면
+     * 스크롤 전 배치는 그대로입니다.
      */
     private fun keepScrolledTextBelowStatusBar() {
         val page = binding.layoutOnboardingPage

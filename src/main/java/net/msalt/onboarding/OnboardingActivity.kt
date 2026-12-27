@@ -6,8 +6,10 @@ import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup.MarginLayoutParams
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.updateLayoutParams
 import androidx.viewpager2.widget.ViewPager2
 import net.msalt.onboarding.databinding.ActivityOnboardingBinding
 
@@ -42,6 +44,7 @@ class OnboardingActivity : AppCompatActivity() {
         setupViewPager()
         setupIndicators()
         setupButtons()
+        widenLastPageButtonsIfNeeded()
     }
 
     private fun applyResponsiveOrientation() {
@@ -147,6 +150,29 @@ class OnboardingActivity : AppCompatActivity() {
             detailUrl?.takeIf(String::isNotBlank)?.let { url ->
                 runCatching {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }
+            }
+        }
+    }
+
+    /** 마지막 장 버튼의 가장 긴 단어가 들어가지 않으면 두 버튼의 좌우 여백을 없애 폭을 넓힙니다. */
+    private fun widenLastPageButtonsIfNeeded() {
+        val buttons = listOf(binding.buttonGetStarted, binding.buttonWebsiteDetails)
+        val maxWidth = resources.getDimensionPixelSize(R.dimen.onboarding_start_button_max_width)
+        val defaultMargin = (binding.buttonGetStarted.layoutParams as MarginLayoutParams).leftMargin
+        binding.layoutButtons.addOnLayoutChangeListener { area, left, _, right, _, _, _, _, _ ->
+            val available = right - left - area.paddingLeft - area.paddingRight
+            val widthWithMargins = minOf(available - defaultMargin * 2, maxWidth)
+            val margin = if (buttons.all { it.fitsWordsIn(widthWithMargins) }) defaultMargin else 0
+            if ((buttons.first().layoutParams as MarginLayoutParams).leftMargin != margin) {
+                // 레이아웃 도중에는 크기를 바꿀 수 없어 끝난 뒤에 적용합니다.
+                area.post {
+                    buttons.forEach { button ->
+                        button.updateLayoutParams<MarginLayoutParams> {
+                            leftMargin = margin
+                            rightMargin = margin
+                        }
+                    }
                 }
             }
         }
